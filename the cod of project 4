@@ -1,0 +1,63 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. Create Data File
+csv_content = """Date,Steps,Calories,Heart_Rate
+2023-12-01,8500,400,75
+2023-12-02,10500,520,80
+2023-12-03,,300,72
+2023-12-01,8500,400,75
+2023/12/05,15000,700,95
+2023-12-06,3000,150,250
+2023-12-07,7000,350,70
+2023-12-08,12000,600,85
+2023-12-09,9000,450,78
+2023-12-10,500,50,65
+"""
+
+with open("fitness_data.csv", "w") as f:
+    f.write(csv_content)
+
+# 2. Load Data
+df = pd.read_csv("fitness_data.csv")
+
+# 3. Data Cleaning
+# Remove duplicates
+df = df.drop_duplicates()
+
+# Format Date
+df['Date'] = pd.to_datetime(df['Date'], format='mixed')
+
+# Handle missing values (Fill Steps with Mean)
+mean_steps = df['Steps'].mean()
+df['Steps'] = df['Steps'].fillna(mean_steps)
+
+# Remove outliers (Heart Rate > 200 is invalid)
+df = df[df['Heart_Rate'] < 200]
+
+# 4. Data Analysis
+total_steps = df['Steps'].sum()
+avg_calories = df['Calories'].mean()
+max_steps = df['Steps'].max()
+best_day = df[df['Steps'] == max_steps]
+
+print("--- Analysis Results ---")
+print(f"Total Steps: {int(total_steps)}")
+print(f"Average Calories: {avg_calories:.2f}")
+print(f"Best Activity Day:\n{best_day[['Date', 'Steps']]}")
+
+# 5. Visualization
+plt.figure(figsize=(10, 6))
+
+plt.bar(df['Date'], df['Steps'], color='green', alpha=0.7, label='Steps')
+plt.axhline(y=10000, color='red', linestyle='--', label='Target (10k)')
+
+plt.title('Daily Activity Analysis')
+plt.xlabel('Date')
+plt.ylabel('Steps')
+plt.legend()
+plt.grid(axis='y', linestyle='--', alpha=0.5)
+plt.xticks(rotation=45)
+
+plt.tight_layout()
+plt.show()
